@@ -1,0 +1,131 @@
+:root { --grund: #fdfaf7; --text: #42343a; --leise: #73616a; --akzent: #8a4f60; --rosa: #f3dfe0; --rosa2: #e8c5ca; --salbei: #e1ebdc; --gold: #e9c98f; --linie: #eee2de; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; background: var(--grund); color: var(--text); font: 17px/1.45 system-ui, sans-serif; }
+body { padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
+header { display: flex; align-items: center; gap: 4px; padding: 14px 16px; background: var(--rosa); color: var(--text); }
+header h1 { margin: 0; font-size: 22px; font-weight: 600; }
+#version { display: block; font-size: 12px; opacity: .8; }
+main { max-width: 760px; margin: 0 auto; padding: 16px; }
+h2 { margin: 8px 0; font-size: 22px; overflow-wrap: anywhere; }
+h3 { margin: 30px 0 6px; font-size: 18px; }
+h4 { margin: 16px 0 4px; font-size: 16px; }
+a { color: var(--akzent); overflow-wrap: anywhere; }
+button { font: inherit; min-height: 48px; padding: 8px 16px; border: 1px solid var(--rosa2); border-radius: 14px; background: #fff; color: var(--akzent); }
+button:disabled { opacity: .5; }
+button.haupt { background: var(--rosa2); color: var(--text); font-weight: 600; }
+button.neben { border-color: transparent; background: transparent; color: #9c4450; }
+button.gross { display: block; width: 100%; min-height: 60px; margin-top: 14px; }
+button.schlicht { display: block; margin: 24px auto 0; border: 0; background: transparent; text-decoration: underline; }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid var(--gold); outline-offset: 1px; }
+label { display: block; margin: 12px 0 4px; font-size: 15px; }
+input, select, textarea { width: 100%; min-height: 44px; padding: 8px 10px; font: inherit; color: inherit; background: #fff; border: 1px solid #b9a5a8; border-radius: 12px; }
+label.haken { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+label.haken input { width: 22px; min-height: 22px; }
+.klein, .stand { margin: 4px 0; font-size: 15px; color: var(--leise); }
+.stand:empty { display: none; }
+.zwei { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.knoepfe { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+.knoepfe.eng { margin: 10px 0; }
+.warnung { margin: 10px 0 16px; padding: 10px 12px; border-left: 4px solid var(--gold); background: #fbf1dc; }
+.liste { margin: 12px 0 0; padding: 0; list-style: none; }
+#listenStand { margin-top: 14px; }
+#leiste { position: sticky; top: 0; z-index: 10; background: var(--grund); box-shadow: 0 2px 6px rgba(0,0,0,.15); }
+#ort { display: flex; align-items: center; gap: 12px; height: 52px; padding: 0 16px; }
+#ort h2 { margin: 0; font-size: 18px; }
+#zurueck { min-height: 40px; padding: 4px 12px; font-size: 16px; white-space: nowrap; }
+#neueVersion { position: fixed; top: 0; left: 0; right: 0; z-index: 50; border: 0; border-radius: 0; background: var(--gold); color: #000; }
+#offline { max-width: 760px; margin: 0 auto; padding: 48px 16px; text-align: center; }
+/* Liste */
+#rezepte li { margin: 10px 0; }
+button.karte { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 12px; text-align: left; border-color: var(--linie); color: inherit; box-shadow: 0 1px 4px rgba(138,79,96,.08); }
+.karte img { flex: none; width: 64px; height: 64px; object-fit: cover; border-radius: 6px; background: var(--linie); }
+.karte .text { flex: 1; min-width: 0; }
+.karte strong, .karte .text span { display: block; overflow-wrap: anywhere; }
+.karte .text span { font-size: 15px; color: var(--leise); }
+.karte .text .fehlt::before { content: "⚠ "; }
+.karte .text .treffer { color: #4c6b40; }
+.karte .text .fehlt { color: #7a4b00; font-weight: 600; }
+/* Rezept */
+#rBild { display: block; width: 100%; height: 160px; min-height: 0; margin: 0 0 6px; padding: 0; border: 0; border-radius: 10px; overflow: hidden; background: var(--linie); }
+#rBild[hidden] { display: none; }
+#rBild img { display: block; width: 100%; height: 100%; object-fit: cover; }
+#rBild.ganz { height: auto !important; }
+#rBild.ganz img { height: auto; }
+body.kochen { padding-bottom: 0; }
+body.kochen header { display: none; }
+body.kochen main { padding: 8px 14px; }
+body.kochen #ort h2 { font-size: 17px; line-height: 1.2; max-height: 2.4em; overflow: hidden; }
+#rReiter { display: grid; grid-template-columns: 1fr 1.2fr 48px; gap: 6px; margin-bottom: 8px; }
+#rReiter button { min-height: 56px; padding: 4px; font-size: 20px; background: var(--rosa); border-color: transparent; color: var(--text); }
+#tMehr svg { width: 26px; height: 26px; vertical-align: middle; fill: currentColor; }
+#rReiter [aria-pressed="true"] { background: var(--rosa2); font-weight: 600; }
+#rZutaten.spalten { columns: 2; column-gap: 14px; }
+#rZutaten.spalten button.zutat { padding: .18em .1em; line-height: 1.2; gap: .4em; }
+#rZutaten h4 { margin: .5em 0 .1em; font-size: 1em; color: var(--akzent); break-after: avoid; }
+#rZutaten h4:first-child { margin-top: 0; }
+button.zutat { display: flex; align-items: center; gap: .5em; width: 100%; min-height: 0; padding: .32em .1em; border: 0; border-bottom: 1px solid var(--linie); border-radius: 0; background: transparent; color: inherit; text-align: left; font-size: 1em; line-height: 1.25; break-inside: avoid; }
+.zutat span:last-child { min-width: 0; overflow-wrap: anywhere; }
+.kasten { flex: none; width: 1.2em; height: 1.2em; border: 2px solid #b9a5a8; border-radius: .3em; background: #fff; line-height: 1em; text-align: center; }
+.zutat[aria-pressed="true"] { background: var(--salbei); }
+.zutat[aria-pressed="true"] .kasten { background: #a9c39d; border-color: #7f9c73; }
+.zutat[aria-pressed="true"] .kasten::after { content: '✓'; }
+#zLeiste { position: sticky; bottom: 0; display: flex; gap: 8px; padding: 6px 0 calc(6px + env(safe-area-inset-bottom)); background: var(--grund); }
+#zKopieren { flex: 1; padding: 4px 8px; }
+#zFaktor { flex: none; width: 88px; min-height: 48px; }
+#zFrei { flex: none; width: 68px; min-height: 48px; }
+body.kochen #rHinweis { margin: 0 0 8px; padding: 6px 10px; font-size: 14px; line-height: 1.3; }
+#zMeldung { position: fixed; left: 14px; right: 14px; bottom: 74px; z-index: 30; margin: 0; padding: 12px 14px; border-radius: 14px; background: var(--salbei); box-shadow: 0 2px 10px rgba(0,0,0,.15); }
+#zMeldung:empty { display: none; }
+#bewertenTeil { display: grid; gap: 8px; }
+/* Suche unten, gut mit dem Daumen erreichbar; geöffnete Filter wachsen nach oben */
+#suchTeil { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: grid; grid-template-columns: 1fr auto; gap: 8px 12px; max-width: 760px; max-height: 80vh; margin: 0 auto; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); overflow-y: auto; background: var(--rosa); box-shadow: 0 -2px 8px rgba(138,79,96,.15); }
+#suchTeil[hidden] { display: none; }
+#suchText, #filter[open], #griff, #griff:not([hidden]) ~ #fKategorie { grid-column: 1 / -1; }
+#griff { position: sticky; top: -10px; z-index: 1; height: 36px; min-height: 0; margin: -10px -16px 0; padding: 0; border: 0; border-radius: 0; background: var(--rosa); touch-action: none; }
+#griff[hidden] { display: none; }
+#griff::before { content: ''; display: block; width: 56px; height: 5px; margin: 0 auto; border-radius: 3px; background: var(--akzent); opacity: .6; }
+#fKategorie { min-width: 0; }
+#liste { padding-bottom: 130px; }
+#filter summary { min-height: 44px; padding: 10px 0; color: var(--akzent); }
+#zuListe, #zuFavoriten, #zuNeu, #zuEinstellungen { align-self: center; width: 48px; padding: 0; border: 0; background: transparent; }
+#zuListe { margin-left: auto; }
+#version { white-space: nowrap; }
+#rHerz { flex: none; width: 48px; margin: 0 -8px 0 auto; padding: 0; border: 0; background: transparent; }
+.herz svg { width: 26px; height: 26px; vertical-align: middle; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
+.herz[aria-pressed="true"] svg { fill: #cf7f8e; stroke: #b9606f; }
+#rezepte li { position: relative; }
+#rezepte .karte { padding-right: 54px; }
+#rezepte .herz { position: absolute; right: 3px; top: 50%; width: 48px; height: 48px; margin-top: -24px; padding: 0; border: 0; background: transparent; }
+#zuListe svg, #zuNeu svg, #zuEinstellungen svg { stroke-linejoin: round; }
+#zuListe svg, #zuNeu svg, #zuEinstellungen svg { width: 26px; height: 26px; vertical-align: middle; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+#rSchritte { margin: 0; padding-left: 1.6em; line-height: 1.35; }
+#rSchritte li { margin: 0 0 .45em; overflow-wrap: anywhere; }
+#rSchritte .zwischen { list-style: none; margin-left: -1.6em; font-weight: 600; counter-increment: list-item 0; }
+.sterne { display: flex; align-items: center; gap: 2px; }
+.sterne button { width: 48px; padding: 0; border: 0; background: transparent; font-size: 32px; line-height: 1; color: #c08497; }
+.sterne span { margin-left: 8px; color: var(--leise); }
+.zeile { display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--linie); }
+.zeile .text { flex: 1; min-width: 0; padding: 8px 0; overflow-wrap: anywhere; }
+button.weg { flex: none; width: 44px; padding: 0; border: 0; background: transparent; color: var(--leise); font-size: 22px; }
+ul.fotos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 10px 0; padding: 0; list-style: none; }
+ul.fotos img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 6px; background: var(--linie); }
+ul.fotos small { display: block; font-size: 14px; color: var(--leise); }
+ul.fotos button { width: 100%; margin-top: 4px; padding: 6px 2px; font-size: 14px; }
+.quelle { margin: 8px 0; overflow-wrap: anywhere; }
+.quelleZeile { display: grid; grid-template-columns: 9em 1fr 44px; gap: 6px; margin: 8px 0; }
+#testErgebnis { padding: 0; list-style: none; }
+#testErgebnis li { margin: 8px 0; padding: 8px 12px; border-left: 4px solid #a33; background: #fff; }
+#testErgebnis .gut { border-color: #2e7d32; }
+#patLoeschen, #geminiLoeschen { margin-top: 10px; }
+/* Blaue Zeile „Web-App installieren“, wie im Bibelausleger */
+#instZeile { background: #1c5fa8; color: #fff; }
+#instKopf { display: flex; max-width: 760px; margin: 0 auto; }
+#instKopf button { min-height: 44px; border: 0; border-radius: 0; background: transparent; color: #fff; }
+#instKopf button:focus-visible { outline: 2px solid #fff; outline-offset: -3px; }
+#instKopf #instZu { flex: 1; padding: 8px 16px; text-align: left; text-decoration: underline; text-underline-offset: 3px; }
+#instKopf #instWeg { width: 48px; padding: 0; font-size: 24px; line-height: 1; }
+#instAnleitung { max-width: 760px; margin: 0 auto; padding: 0 16px 12px; font-size: 15px; }
+#instAnleitung ol { margin: 0; padding-left: 22px; }
+#instAnleitung li { margin-bottom: 6px; }
+#instAnleitung p { margin: 8px 0 0; }

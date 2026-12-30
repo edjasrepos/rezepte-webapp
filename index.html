@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; connect-src 'self' https://api.github.com https://generativelanguage.googleapis.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#f3dfe0">
+<title>Rezepte</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="instZeile" hidden>
+  <div id="instKopf"><button type="button" id="instZu" aria-expanded="false" aria-controls="instAnleitung">Web-App installieren</button><button type="button" id="instWeg" aria-label="Hinweis ausblenden" title="Ausblenden">×</button></div>
+  <div id="instAnleitung" hidden>
+    <div id="instAndroid"><ol><li>Öffne diese Seite in Chrome und tippe oben rechts auf das Menü ⋮.</li><li>Tippe auf „Zum Startbildschirm hinzufügen“ oder „App installieren“.</li><li>Bestätige mit „Installieren“.</li></ol><p>Deine Schlüssel sind in der App gleich da, wenn du denselben Browser benutzt.</p></div>
+    <div id="instIos"><ol><li>Öffne diese Seite in Safari.</li><li>Tippe auf „Teilen“, das Quadrat mit dem Pfeil nach oben. Siehst du es nicht, tippe zuerst auf die drei Punkte.</li><li>Tippe auf „Zum Home-Bildschirm“ und dann auf „Hinzufügen“.</li></ol><p>Trage deine Schlüssel danach in der neuen App noch einmal ein.</p></div>
+  </div>
+</div>
+<header>
+  <div><h1>Rezepte</h1>
+  <span id="version">Version 1.10</span></div>
+  <button type="button" id="zuListe" aria-label="Alle Rezepte" title="Alle Rezepte"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11.5 12 4l8.5 7.5M6 9.5V20h12V9.5M10 20v-6h4v6"/></svg></button>
+  <button type="button" id="zuFavoriten" class="herz" aria-pressed="false" aria-label="Nur Favoriten zeigen" title="Favoriten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3C5.4 15.6 3 12.4 3 8.9 3 6.2 5.1 4.2 7.6 4.2c1.8 0 3.4 1 4.4 2.6 1-1.6 2.6-2.6 4.4-2.6 2.5 0 4.6 2 4.6 4.7 0 3.5-2.4 6.7-9 11.4z"/></svg></button>
+  <button type="button" id="zuNeu" aria-label="Neues Rezept" title="Neues Rezept"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button type="button" id="zuEinstellungen" aria-label="Einstellungen" title="Einstellungen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button>
+</header>
+<div id="leiste"><div id="ort">
+  <button type="button" id="zurueck">‹ Zurück</button>
+  <h2 id="ortName"></h2>
+  <button type="button" id="rHerz" class="herz" hidden></button>
+</div></div>
+<div id="offline" role="alert" hidden>
+  <h2>Kein Internet</h2>
+  <p>Die Rezepte brauchen eine Verbindung. Sobald das Netz wieder da ist, geht es weiter.</p>
+</div>
+<main id="inhalt">
+  <p id="patWarnung" class="warnung" role="status" hidden></p>
+
+  <section id="liste" hidden>
+    <div id="einrichten" hidden>
+      <p>Zum Einrichten fehlt noch der GitHub-Zugang. Er bleibt nur in diesem Browser.</p>
+      <button type="button" id="jetztEinrichten" class="haupt">Jetzt einrichten</button>
+    </div>
+    <p id="listenStand" class="stand" role="status"></p>
+    <button type="button" id="neuLaden" hidden>Erneut laden</button>
+    <ul id="rezepte" class="liste" aria-label="Rezepte"></ul>
+    <div id="suchTeil" role="search">
+      <button type="button" id="griff" aria-label="Filter schließen" hidden></button>
+      <input type="search" id="suchText" aria-label="Rezept suchen" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="Rezept oder Zutaten suchen">
+      <select id="fKategorie" aria-label="Kategorie"></select>
+      <details id="filter"><summary>Sortieren und filtern</summary>
+        <label for="fSort">Sortieren</label>
+        <select id="fSort"><option value="titel">Name</option><option value="abruf">Zuletzt abgerufen</option><option value="lange">Lange nicht abgerufen</option><option value="sterne">Beste Bewertung</option><option value="neu">Neu hinzugefügt</option></select>
+        <label for="fZutat">Zutaten</label>
+        <select id="fZutat"></select>
+        <label for="fSterne">Bewertung</label>
+        <select id="fSterne"><option value="">Alle</option><option value="4">Ab 4 Sterne</option><option value="3">Ab 3 Sterne</option><option value="0">Noch ohne</option></select>
+        <label class="haken"><input type="checkbox" id="fPruefen"> Nur Rezepte mit Fehlern oder Lücken</label>
+      </details>
+    </div>
+  </section>
+
+  <section id="rezept" hidden>
+    <div id="rReiter" role="group" aria-label="Ansicht">
+      <button type="button" id="tZutaten">Zutaten</button>
+      <button type="button" id="tSchritte">Zubereitung</button>
+      <button type="button" id="tMehr" aria-label="Mehr" title="Mehr"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>
+    </div>
+    <p id="rHinweis" class="warnung" hidden></p>
+    <div id="blattZutaten">
+      <button type="button" id="rBild" aria-label="Bild vergrößern" hidden></button>
+      <div id="rZutaten"></div>
+      <div id="zLeiste"><button type="button" id="zKopieren" class="haupt"></button><select id="zFaktor" aria-label="Menge umrechnen"></select><input type="text" id="zFrei" inputmode="decimal" aria-label="Eigener Faktor" placeholder="z. B. 3" hidden><button type="button" id="zKeine" aria-label="Auswahl aufheben">×</button></div>
+    </div>
+    <div id="blattSchritte" hidden><ol id="rSchritte"></ol>
+      <p id="sMenge" class="stand" hidden></p>
+      <button type="button" id="rErgaenzen" class="gross" hidden>Aus dem Video ergänzen</button></div>
+    <div id="blattMehr" hidden>
+      <p id="rKopf" class="stand"></p>
+      <p id="rZeiten" class="stand"></p>
+      <h3>Wie hat es geklappt?</h3>
+      <div id="rSterne" class="sterne" role="group" aria-label="Bewertung"></div>
+      <div id="bewertenTeil" hidden>
+        <input type="text" id="bNotiz" aria-label="Kurze Notiz zur Bewertung" autocomplete="off" placeholder="Kurze Notiz (freiwillig), z. B. weniger Zucker">
+        <button type="button" id="bSpeichern" class="haupt">Bewertung speichern</button>
+      </div>
+      <ul id="rBewertungen" class="liste"></ul>
+      <h3>Notizen</h3>
+      <textarea id="rNotiz" rows="3" aria-label="Notizen"></textarea>
+      <button type="button" id="nSpeichern" class="haupt" hidden>Notiz speichern</button>
+      <h3>Bilder</h3>
+      <ul id="rBilder" class="fotos"></ul>
+      <button type="button" id="bildNeu">Bild hinzufügen</button>
+      <input type="file" id="bildDatei" accept="image/*" multiple hidden>
+      <h3>Quelle</h3>
+      <ul id="rQuellen" class="liste"></ul>
+      <p id="rMeldung" role="status"></p>
+      <div class="knoepfe"><button type="button" id="bearbeiten">Bearbeiten</button><button type="button" id="loeschen" class="neben">Löschen</button></div>
+    </div>
+    <p id="zMeldung" role="status"></p>
+  </section>
+
+  <section id="neu" hidden>
+    <button type="button" id="nDateien" class="gross">Foto oder Datei wählen</button>
+    <input type="file" id="nDatei" accept="image/*,.pdf,.docx,.txt,.md" multiple hidden>
+    <ul id="nListe" class="liste"></ul>
+    <label for="nText">oder YouTube-Link oder Rezepttext einfügen</label>
+    <textarea id="nText" rows="6" placeholder="https://youtu.be/…"></textarea>
+    <button type="button" id="nLesen" class="haupt gross">Rezept auslesen</button>
+    <button type="button" id="nAbbrechen" class="gross" hidden>Abbrechen</button>
+    <p id="nMeldung" role="status"></p>
+    <button type="button" id="nHand" class="schlicht">Lieber von Hand eingeben</button>
+  </section>
+
+  <section id="maske" hidden>
+    <p id="mHinweis" class="warnung" hidden></p>
+    <label for="mTitel">Name</label><input type="text" id="mTitel" autocomplete="off">
+    <label for="mKategorie">Kategorie</label><select id="mKategorie"></select>
+    <div class="zwei">
+      <div><label for="mPortionen">Portionen</label><input type="text" id="mPortionen" autocomplete="off"></div>
+      <div><label for="mZeit">Zeit</label><input type="text" id="mZeit" autocomplete="off"></div>
+    </div>
+    <label for="mZutaten">Zutaten (eine je Zeile, Überschriften mit Doppelpunkt, z. B. „Teig:“)</label>
+    <textarea id="mZutaten" rows="10"></textarea>
+    <label for="mSchritte">Zubereitung (ein Schritt je Zeile)</label>
+    <textarea id="mSchritte" rows="10"></textarea>
+    <label for="mNotiz">Notizen</label><textarea id="mNotiz" rows="3"></textarea>
+    <h3>Quelle</h3>
+    <div id="mQuellen"></div>
+    <button type="button" id="mQuelleNeu">Weitere Quelle</button>
+    <label class="haken"><input type="checkbox" id="mUnvoll"> Angaben unvollständig</label>
+    <label class="haken"><input type="checkbox" id="mPruefen"> Bitte prüfen (möglicher Fehler)</label>
+    <div class="knoepfe"><button type="button" id="mSpeichern" class="haupt">Speichern</button><button type="button" id="mVerwerfen" class="neben">Verwerfen</button></div>
+    <p id="mMeldung" role="status"></p>
+  </section>
+
+  <section id="einstellungen" hidden>
+    <p class="klein">Beide Schlüssel liegen nur in diesem Browser und werden nie angezeigt. Zum Ersetzen einfach neu eintragen.</p>
+    <h3>GitHub-Zugang (PAT)</h3>
+    <p id="patStand" class="stand"></p>
+    <label for="pat">Fine-grained PAT für rezepte-daten</label>
+    <input type="password" id="pat" autocomplete="new-password" autocapitalize="off" spellcheck="false" placeholder="github_pat_…">
+    <label for="patAblauf">Läuft ab am</label><input type="date" id="patAblauf">
+    <button type="button" id="patLoeschen" class="neben">PAT löschen</button>
+    <h3>Google-Schlüssel (Gemini)</h3>
+    <p id="geminiStand" class="stand"></p>
+    <label for="gemini">Google-Schlüssel</label>
+    <p class="klein">Hier anlegen: <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">https://aistudio.google.com/apikey</a><br>Nur zum Auslesen neuer Rezepte nötig.</p>
+    <input type="password" id="gemini" autocomplete="new-password" autocapitalize="off" spellcheck="false">
+    <label for="modell">Modell</label><select id="modell"></select>
+    <button type="button" id="geminiLoeschen" class="neben">Google-Schlüssel löschen</button>
+    <h3>Kopieren für Google Notizen</h3>
+    <p class="klein">Landet alles in einem Kästchen? Eine andere Art wählen, die Probe kopieren und in die Liste einfügen. Die Auswahl gilt sofort, aber nur auf diesem Handy.</p>
+    <label for="umbruch">Art des Zeilenumbruchs</label><select id="umbruch"></select>
+    <button type="button" id="probe">3 Probezeilen kopieren</button>
+    <p id="probeMeldung" role="status"></p>
+    <div class="knoepfe"><button type="button" id="speichern" class="haupt">Speichern und testen</button></div>
+    <p id="meldung" role="status"></p>
+    <ul id="testErgebnis" aria-live="polite"></ul>
+  </section>
+</main>
+<button type="button" id="neueVersion" hidden>Neue Version – tippen zum Laden</button>
+<script src="speicher.js"></script>
+<script src="lesen.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -23,7 +23,7 @@
 </div>
 <header>
   <div><h1>Rezepte</h1>
-  <span id="version">Version 1.10</span></div>
+  <span id="version">Version 1.11</span></div>
   <button type="button" id="zuListe" aria-label="Alle Rezepte" title="Alle Rezepte"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11.5 12 4l8.5 7.5M6 9.5V20h12V9.5M10 20v-6h4v6"/></svg></button>
   <button type="button" id="zuFavoriten" class="herz" aria-pressed="false" aria-label="Nur Favoriten zeigen" title="Favoriten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3C5.4 15.6 3 12.4 3 8.9 3 6.2 5.1 4.2 7.6 4.2c1.8 0 3.4 1 4.4 2.6 1-1.6 2.6-2.6 4.4-2.6 2.5 0 4.6 2 4.6 4.7 0 3.5-2.4 6.7-9 11.4z"/></svg></button>
   <button type="button" id="zuNeu" aria-label="Neues Rezept" title="Neues Rezept"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
@@ -109,8 +109,8 @@
     <button type="button" id="nDateien" class="gross">Foto oder Datei wählen</button>
     <input type="file" id="nDatei" accept="image/*,.pdf,.docx,.txt,.md" multiple hidden>
     <ul id="nListe" class="liste"></ul>
-    <label for="nText">oder YouTube-Link oder Rezepttext einfügen</label>
-    <textarea id="nText" rows="6" placeholder="https://youtu.be/…"></textarea>
+    <label for="nText">oder Link (Webseite, YouTube) oder Rezepttext einfügen</label>
+    <textarea id="nText" rows="6" placeholder="https://…"></textarea>
     <button type="button" id="nLesen" class="haupt gross">Rezept auslesen</button>
     <button type="button" id="nAbbrechen" class="gross" hidden>Abbrechen</button>
     <p id="nMeldung" role="status"></p>

@@ -275,6 +275,11 @@ function docxText(puffer) {
 
 // ---------- Links ----------
 function youtubeId(t) { var m = /(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:[^#\s]*&)?v=|shorts\/|embed\/|live\/))([\w-]{11})/.exec(t || ''); return m ? m[1] : null; }
+// Kurzlinks (etwa aus „Teilen“ in der Google-App): als Quelle lieber die echte Adresse merken, wenn Gemini sie nennt
+function quelleAus(link, seite) {
+  var kurz = /^https?:\/\/(share\.google|g\.co|goo\.gl|bit\.ly|t\.co|tinyurl\.com|pin\.it)\//i;
+  return kurz.test(link) && sichererLink(seite) && !kurz.test(seite) && !/^https?:\/\/(www\.)?google\.[a-z.]+\//i.test(seite) ? seite : link;
+}
 function sichererLink(t) { return /^https?:\/\/\S+$/i.test(t || '') ? t : null; }
 
 // ---------- Gemini ----------
@@ -292,39 +297,54 @@ var Gemini = (function () {
     + '- schritte: je Arbeitsschritt ein Eintrag, ohne Nummer, mit Temperaturen und Zeiten.\n'
     + '- Bei Videos auch Eingeblendetes und Gesprochenes auswerten. Nur aus dem Bild geschätzte Mengen mit „ca.“ kennzeichnen und in hinweis nennen.\n'
     + '- Mehrere Rezepte: nur das erste nehmen und die übrigen in hinweis nennen. Kein Rezept zu finden: gefunden = false.';
+  // Webseiten öffnet Gemini selbst (urlContext); der Browser darf fremde Seiten nicht lesen. Das Werkzeug verträgt sich nicht
+  // zuverlässig mit responseSchema, darum steht das Format hier in der Frage. werte() prüft die Antwort in beiden Fällen.
+  var FORMAT = '\n- Nur verwenden, was wirklich auf der geöffneten Webseite oder im Material steht. Ließ sich die Seite nicht öffnen: gefunden = false. Kein ähnliches Rezept aus dem Gedächtnis.\n'
+    + '- Werbung, Kommentare und andere Rezepte auf der Seite nicht beachten.\n'
+    + 'Antworte nur mit einem JSON-Objekt, ohne weiteren Text:\n'
+    + '{"gefunden": true, "titel": "", "kategorie": "", "portionen": "", "zeit": "", "zutaten": [{"gruppe": "", "menge": "", "name": ""}], "schritte": [""], "unvollstaendig": false, "hinweis": ""}\n'
+    + 'kategorie ist eine von: ' + KATEGORIEN.join(', ') + '.';
+  // Adresse der gelesenen Seite; ohne bestätigten Abruf ein Fehler, denn dann wäre das Rezept erfunden
+  function geleseneSeite(k) {
+    var l = (k && k.urlContextMetadata && k.urlContextMetadata.urlMetadata) || [], gut = l.filter(function (u) { return u.urlRetrievalStatus === 'URL_RETRIEVAL_STATUS_SUCCESS'; }).pop();
+    if (gut) return gut.retrievedUrl || '';
+    var bezahlt = l.some(function (u) { return u.urlRetrievalStatus === 'URL_RETRIEVAL_STATUS_PAYWALL'; });
+    throw fehler('seite', (bezahlt ? 'Die Webseite verlangt eine Anmeldung oder Bezahlung.' : 'Gemini konnte die Webseite nicht öffnen.') + ' Bitte den Link im Browser öffnen und die Adresse von dort nehmen, oder den Rezepttext dazu einfügen.');
+  }
   function pause(s, signal) { return new Promise(function (ja, nein) { var u = setTimeout(ja, s * 1000); signal.addEventListener('abort', function () { clearTimeout(u); nein(fehler('abbruch', 'Abgebrochen.')); }); }); }
   function t(x) { return typeof x === 'string' || typeof x === 'number' ? String(x).replace(/\s+/g, ' ').trim() : ''; }
-  function werte(a, m) {
+  function werte(a, m, link) {
     var roh = JSON.stringify(a.json);
     if (a.status === 429) throw fehler('grenze', /PerDay/.test(roh) ? 'Das Tageskontingent für ' + m + ' ist aufgebraucht. Morgen weiter oder in den Einstellungen ein anderes Modell wählen.' : 'Zu viele Anfragen in kurzer Zeit. Bitte eine Minute warten.');
     if (a.status === 503 || a.status === 500) throw fehler('last', 'Gemini ist überlastet. Bitte später noch einmal.');
     if (a.status === 404) throw fehler('zugang', 'Modell ' + m + ' gibt es nicht mehr – in den Einstellungen ein anderes wählen.');
     if (a.status === 401 || a.status === 403 || (a.status === 400 && /API_KEY/i.test(roh))) throw fehler('zugang', 'Der Gemini-Schlüssel wird nicht angenommen, oder das Video ist nicht öffentlich.');
     if (!a.ok) throw fehler('gemini', 'Gemini antwortet mit Fehler ' + a.status + '.');
-    var k = a.json && a.json.candidates && a.json.candidates[0];
+    var k = a.json && a.json.candidates && a.json.candidates[0], seite = link && a.ok ? geleseneSeite(k) : null;
     var s = ((k && k.content && k.content.parts) || []).filter(function (p) { return !p.thought; }).map(function (p) { return p.text || ''; }).join('');
-    var j = alsJson(s);
+    var j = alsJson(link ? s.slice(s.indexOf('{'), s.lastIndexOf('}') + 1) : s);
     if (!j || typeof j !== 'object') throw fehler('kaputt', 'Die Antwort von Gemini war unvollständig. Bitte noch einmal.');
     if (j.gefunden === false) throw fehler('leer', 'Darin wurde kein Rezept gefunden.');
     return {
-      titel: t(j.titel), kategorie: KATEGORIEN.indexOf(j.kategorie) >= 0 ? j.kategorie : 'Sonstiges', portionen: t(j.portionen) || null, zeit: t(j.zeit) || null,
+      seite: seite, titel: t(j.titel), kategorie: KATEGORIEN.indexOf(j.kategorie) >= 0 ? j.kategorie : 'Sonstiges', portionen: t(j.portionen) || null, zeit: t(j.zeit) || null,
       zutaten: (Array.isArray(j.zutaten) ? j.zutaten : []).filter(function (z) { return z && t(z.name); }).map(function (z) { return { gruppe: t(z.gruppe) || null, menge: t(z.menge) || null, name: t(z.name) }; }),
       schritte: (Array.isArray(j.schritte) ? j.schritte : []).map(t).filter(Boolean), unvollstaendig: j.unvollstaendig === true, hinweis: t(j.hinweis) || null
     };
   }
   return {
-    // teile: Gemini-Teile (inlineData, fileData, text)
-    rezept: function (teile, signal, melde) {
+    // teile: Gemini-Teile (inlineData, fileData, text); link: Webseite, die Gemini öffnen soll (sonst leer)
+    rezept: function (teile, signal, melde, link) {
       var m = modell(), url = 'https://generativelanguage.googleapis.com/v1beta/models/' + m + ':generateContent';
       if (!lies('gemini')) return Promise.reject(fehler('zugang', 'Kein Gemini-Schlüssel gespeichert (Einstellungen).'));
       var inhalt = { contents: [{ parts: teile.concat([{ text: FRAGE }]) }], generationConfig: { responseMimeType: 'application/json', responseSchema: SCHEMA } };
+      if (link) inhalt = { contents: [{ parts: [{ text: 'Öffne diese Webseite, darauf steht das Rezept: ' + link }].concat(teile, [{ text: FRAGE + FORMAT }]) }], tools: [{ urlContext: {} }] };
       function versuch(n) {
-        melde('Gemini liest …');
+        melde(link ? 'Gemini öffnet die Webseite und liest …' : 'Gemini liest …');
         return hole(url, { 'x-goog-api-key': lies('gemini'), 'Content-Type': 'application/json' }, inhalt, { methode: 'POST', zeit: 300000, signal: signal })
           .catch(function (e) { throw signal.aborted ? fehler('abbruch', 'Abgebrochen.') : fehler(e.art, 'Keine Antwort von Gemini (Verbindung weg oder zu lange gedauert).'); })
           .then(function (a) {
             if ((a.status === 503 || a.status === 500) && n < WARTEN.length) { melde('Gemini ist überlastet, neuer Versuch in ' + WARTEN[n] + ' s …'); return pause(WARTEN[n], signal).then(function () { return versuch(n + 1); }); }
-            return werte(a, m);
+            return werte(a, m, link);
           });
       }
       return versuch(0);

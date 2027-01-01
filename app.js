@@ -330,10 +330,11 @@ var Abrufe = macheSpeicher({ datei: 'daten/abrufe.json', dies: 'Dieser Abruf', d
     return verkleinere(d, 2212, 0.85).then(base64).then(function (b) { return { inlineData: { mimeType: 'image/jpeg', data: b } }; });
   }
   // erste Adresse im Feld = Quelle, der Rest = Rezepttext
-  function eingabe() { var t = $('nText').value, m = /https?:\/\/\S+/i.exec(t); return { link: m ? m[0] : '', text: (m ? t.replace(m[0], '') : t).trim() }; }
+  function eingabe() { var t = $('nText').value, m = /https?:\/\/[^\s<>"“”]*[^\s<>"“”.,;:!?)]/i.exec(t); return { link: m ? m[0] : '', text: (m ? t.replace(m[0], '') : t).trim() }; }
   function leseNeu() {
     var e = eingabe(), link = e.link, text = e.text, yt = youtubeId(link), quellen = dateien.map(function (d) { return { art: art(d), ort: d.name }; });
-    if (link && !yt && !text && !dateien.length) { $('nMeldung').textContent = 'Diese Webseite kann die App nicht selbst öffnen. Bitte den Rezepttext dazu einfügen.'; return; }
+    // Webseite öffnen, wenn das Rezept nicht schon dabei ist. Eine kurze Zeile neben dem Link ist nur der Titel vom Teilen.
+    var seite = link && !yt && !dateien.length && text.length < 150 && !/\n/.test(text) ? link : '';
     if (!link && !text && !dateien.length) { $('nMeldung').textContent = 'Bitte Datei, Link oder Text angeben.'; return; }
     if (link) quellen.unshift({ art: yt ? 'Video' : 'Webseite', ort: yt ? 'https://youtu.be/' + yt : link });
     if (!quellen.length) quellen.push({ art: 'Text', ort: null });
@@ -342,8 +343,8 @@ var Abrufe = macheSpeicher({ datei: 'daten/abrufe.json', dies: 'Dieser Abruf', d
     Promise.all(dateien.map(teilAus)).then(function (teile) {
       if (yt) teile.unshift({ fileData: { fileUri: 'https://www.youtube.com/watch?v=' + yt } });
       if (text) teile.push({ text: 'Eingefügter Text:\n"""\n' + text + '\n"""' });
-      return Gemini.rezept(teile, signal, function (t) { $('nMeldung').textContent = t; });
-    }).then(function (r) { if (signal.aborted) return; $('nMeldung').textContent = ''; r.quellen = quellen; maske(r, true); }, function (e) { $('nMeldung').textContent = e.message; }).finally(function () { laeuft(false); });
+      return Gemini.rezept(teile, signal, function (t) { $('nMeldung').textContent = t; }, seite);
+    }).then(function (r) { if (signal.aborted) return; $('nMeldung').textContent = ''; if (seite) quellen[0].ort = quelleAus(link, r.seite); delete r.seite; r.quellen = quellen; maske(r, true); }, function (e) { $('nMeldung').textContent = e.message; }).finally(function () { laeuft(false); });
   }
   function laeuft(an) { ['nLesen', 'nHand', 'nDateien'].forEach(function (k) { $(k).disabled = an; }); $('nAbbrechen').hidden = !an; if (!an) abbruch = null; }
   function leereNeu() { dateien = []; zeigeDateien(); $('nText').value = ''; $('nMeldung').textContent = ''; }

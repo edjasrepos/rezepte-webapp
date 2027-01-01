@@ -34,7 +34,6 @@ label.haken input { width: 22px; min-height: 22px; }
 #ort { display: flex; align-items: center; gap: 12px; height: 52px; padding: 0 16px; }
 #ort h2 { margin: 0; font-size: 18px; }
 #zurueck { min-height: 40px; padding: 4px 12px; font-size: 16px; white-space: nowrap; }
-#neueVersion { position: fixed; top: 0; left: 0; right: 0; z-index: 50; border: 0; border-radius: 0; background: var(--gold); color: #000; }
 #offline { max-width: 760px; margin: 0 auto; padding: 48px 16px; text-align: center; }
 /* Liste */
 #rezepte li { margin: 10px 0; }

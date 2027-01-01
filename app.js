@@ -486,15 +486,26 @@ var Abrufe = macheSpeicher({ datei: 'daten/abrufe.json', dies: 'Dieser Abruf', d
 })();
 
 // ---------- Neue Fassung der App ----------
+// Wie im Bibelausleger, aber ganz ohne Hinweis: Der Service Worker übernimmt eine neue Fassung selbst, spätestens das nächste Öffnen zeigt sie.
+// Eine offene Seite lädt sich nur in der unberührten Liste neu, wenn nichts eingegeben ist und seit RUHE nichts getippt oder übertragen wurde.
 (function () {
   if (!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol)) return;
-  var knopf = document.getElementById('neueVersion'), neuLaden = false;
-  function zeige(w) { knopf.hidden = false; knopf.onclick = function () { neuLaden = true; w.postMessage('uebernehmen'); }; }
-  navigator.serviceWorker.addEventListener('controllerchange', function () { if (neuLaden) location.reload(); });
-  navigator.serviceWorker.register('sw.js').then(function (reg) {
-    if (reg.waiting && navigator.serviceWorker.controller) zeige(reg.waiting);
-    reg.addEventListener('updatefound', function () {
-      var n = reg.installing; if (n) n.addEventListener('statechange', function () { if (n.state === 'installed' && navigator.serviceWorker.controller) zeige(n); });
-    });
+  var $ = function (id) { return document.getElementById(id); }, sw = navigator.serviceWorker;
+  var RUHE = 10000, zuletzt = Date.now(), faellig = false, gesteuert = !!sw.controller; // die allererste Übernahme ist kein Update
+  ['pointerdown', 'keydown', 'input', 'wheel', 'touchmove', 'scroll'].forEach(function (n) { document.addEventListener(n, function () { zuletzt = Date.now(); }, { passive: true, capture: true }); });
+  function frei() {
+    return !$('liste').hidden && navigator.onLine !== false && !$('filter').open && $('zuFavoriten').getAttribute('aria-pressed') !== 'true'
+      && !['suchText', 'fKategorie', 'fZutat', 'fSterne', 'nText'].some(function (k) { return $(k).value; }) && !$('fPruefen').checked
+      && !$('nListe').firstChild && !Netz.offen && Date.now() - Math.max(zuletzt, Netz.zuletzt) >= RUHE;
+  }
+  sw.addEventListener('controllerchange', function () {
+    if (!gesteuert) { gesteuert = true; return; }
+    if (!faellig) { faellig = true; setInterval(function () { if (frei()) location.reload(); }, 2000); }
+  });
+  sw.register('sw.js').then(function (reg) {
+    // lange offene Seite: beim Zurückkehren und jede Stunde nach einer neuen Fassung sehen
+    function suche() { if (!faellig) reg.update().catch(function () {}); }
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') suche(); });
+    setInterval(suche, 3600000);
   }).catch(function () {});
 })();

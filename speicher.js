@@ -27,7 +27,9 @@ function tageBisAblauf(datum) {
 // ---------- Netz ----------
 // Fehler tragen nur eigene Texte, nie Schlüssel oder rohe Antworten.
 // senden: Inhalt; opt: { methode (sonst PUT), zeit (ms), signal (Abbruch durch den Nutzer) }
+var Netz = { offen: 0, zuletzt: 0 }; // laufende Anfragen: solange lädt sich die App nicht selbst neu
 function hole(url, kopf, senden, opt) {
+  Netz.offen++;
   opt = opt || {};
   var abbruch = new AbortController(), ab = function () { abbruch.abort(); };
   var uhr = setTimeout(ab, opt.zeit || (senden ? 60000 : 20000));
@@ -37,7 +39,7 @@ function hole(url, kopf, senden, opt) {
   return fetch(url, o)
     .then(function (r) { return r.text().then(function (t) { return { status: r.status, ok: r.ok, json: alsJson(t) }; }); })
     .catch(function () { throw fehler('netz', 'keine Verbindung'); }) // auch wenn die Antwort mittendrin abreißt
-    .finally(function () { clearTimeout(uhr); if (opt.signal) opt.signal.removeEventListener('abort', ab); });
+    .finally(function () { Netz.offen--; Netz.zuletzt = Date.now(); clearTimeout(uhr); if (opt.signal) opt.signal.removeEventListener('abort', ab); });
 }
 function alsJson(t) { try { return JSON.parse(t); } catch (e) { return null; } }
 function bytesInBase64(b) {

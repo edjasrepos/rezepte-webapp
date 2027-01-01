@@ -1,6 +1,6 @@
-// Service Worker (Bau 62d65856f3bbfde0): hält nur die App-Dateien auf dem Gerät, damit sie schnell startet.
+// Service Worker (Bau cc62a882b19a1f11): hält nur die App-Dateien auf dem Gerät, damit sie schnell startet.
 // Rezepte, GitHub und Gemini laufen immer übers Netz; fremde Adressen werden nicht angefasst.
-var BAU='62d65856f3bbfde0';
+var BAU='cc62a882b19a1f11';
 var BEREICH=new URL(self.registration.scope).pathname;
 var PRAEFIX='rezepte:'+BEREICH+':';
 var SPEICHER=PRAEFIX+BAU;
@@ -8,10 +8,10 @@ var DATEIEN=["./","speicher.js","lesen.js","app.js","style.css","manifest.webman
 self.addEventListener('install',function(e){
   e.waitUntil(caches.open(SPEICHER).then(function(c){
     return c.addAll(DATEIEN.map(function(u){ return new Request(u,{cache:'reload'}); }));
-  }));
+  }).then(function(){ return self.skipWaiting(); })); // neue Version sofort übernehmen, ohne Antippen
 });
-// neue Version erst übernehmen, wenn auf „Neue Version – tippen zum Laden“ getippt wurde
-self.addEventListener('message',function(e){ if(e.data==='uebernehmen') self.skipWaiting(); });
+// nur für Seiten bis 1.10, die noch die Leiste „Neue Version“ zeigen: Antippen lädt neu
+self.addEventListener('message',function(e){ if(e.data==='uebernehmen'&&e.source&&e.source.navigate) e.waitUntil(e.source.navigate(e.source.url).catch(function(){})); });
 self.addEventListener('activate',function(e){
   e.waitUntil(caches.keys().then(function(k){
     return Promise.all(k.filter(function(n){ return n.indexOf(PRAEFIX)===0&&n!==SPEICHER; }).map(function(n){ return caches.delete(n); }));

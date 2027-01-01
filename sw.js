@@ -1,6 +1,6 @@
-// Service Worker (Bau cc62a882b19a1f11): hält nur die App-Dateien auf dem Gerät, damit sie schnell startet.
+// Service Worker (Bau 80680e9a7b6405fe): hält nur die App-Dateien auf dem Gerät, damit sie schnell startet.
 // Rezepte, GitHub und Gemini laufen immer übers Netz; fremde Adressen werden nicht angefasst.
-var BAU='cc62a882b19a1f11';
+var BAU='80680e9a7b6405fe';
 var BEREICH=new URL(self.registration.scope).pathname;
 var PRAEFIX='rezepte:'+BEREICH+':';
 var SPEICHER=PRAEFIX+BAU;

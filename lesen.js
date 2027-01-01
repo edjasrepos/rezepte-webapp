@@ -276,9 +276,9 @@ function docxText(puffer) {
 // ---------- Links ----------
 function youtubeId(t) { var m = /(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:[^#\s]*&)?v=|shorts\/|embed\/|live\/))([\w-]{11})/.exec(t || ''); return m ? m[1] : null; }
 // Kurzlinks (etwa aus „Teilen“ in der Google-App): als Quelle lieber die echte Adresse merken, wenn Gemini sie nennt
+var KURZLINK = /^https?:\/\/(share\.google|g\.co|goo\.gl|bit\.ly|t\.co|tinyurl\.com|pin\.it)\//i;
 function quelleAus(link, seite) {
-  var kurz = /^https?:\/\/(share\.google|g\.co|goo\.gl|bit\.ly|t\.co|tinyurl\.com|pin\.it)\//i;
-  return kurz.test(link) && sichererLink(seite) && !kurz.test(seite) && !/^https?:\/\/(www\.)?google\.[a-z.]+\//i.test(seite) ? seite : link;
+  return KURZLINK.test(link) && sichererLink(seite) && !KURZLINK.test(seite) && !/^https?:\/\/(www\.)?google\.[a-z.]+\//i.test(seite) ? seite : link;
 }
 function sichererLink(t) { return /^https?:\/\/\S+$/i.test(t || '') ? t : null; }
 
@@ -305,11 +305,11 @@ var Gemini = (function () {
     + '{"gefunden": true, "titel": "", "kategorie": "", "portionen": "", "zeit": "", "zutaten": [{"gruppe": "", "menge": "", "name": ""}], "schritte": [""], "unvollstaendig": false, "hinweis": ""}\n'
     + 'kategorie ist eine von: ' + KATEGORIEN.join(', ') + '.';
   // Adresse der gelesenen Seite; ohne bestätigten Abruf ein Fehler, denn dann wäre das Rezept erfunden
-  function geleseneSeite(k) {
+  function geleseneSeite(k, link) {
     var l = (k && k.urlContextMetadata && k.urlContextMetadata.urlMetadata) || [], gut = l.filter(function (u) { return u.urlRetrievalStatus === 'URL_RETRIEVAL_STATUS_SUCCESS'; }).pop();
     if (gut) return gut.retrievedUrl || '';
-    var bezahlt = l.some(function (u) { return u.urlRetrievalStatus === 'URL_RETRIEVAL_STATUS_PAYWALL'; });
-    throw fehler('seite', (bezahlt ? 'Die Webseite verlangt eine Anmeldung oder Bezahlung.' : 'Gemini konnte die Webseite nicht öffnen.') + ' Bitte den Link im Browser öffnen und die Adresse von dort nehmen, oder den Rezepttext dazu einfügen.');
+    throw fehler('seite', KURZLINK.test(link) ? 'Dieser Kurzlink lässt sich nicht auslesen. Bitte im Browser öffnen und die Adresse von dort hier einfügen.'
+      : 'Diese Webseite lässt das Auslesen nicht zu. Bitte den Rezepttext dort kopieren und hier unter dem Link einfügen, oder Screenshots davon über „Foto oder Datei wählen“ hinzufügen.');
   }
   function pause(s, signal) { return new Promise(function (ja, nein) { var u = setTimeout(ja, s * 1000); signal.addEventListener('abort', function () { clearTimeout(u); nein(fehler('abbruch', 'Abgebrochen.')); }); }); }
   function t(x) { return typeof x === 'string' || typeof x === 'number' ? String(x).replace(/\s+/g, ' ').trim() : ''; }
@@ -320,7 +320,7 @@ var Gemini = (function () {
     if (a.status === 404) throw fehler('zugang', 'Modell ' + m + ' gibt es nicht mehr – in den Einstellungen ein anderes wählen.');
     if (a.status === 401 || a.status === 403 || (a.status === 400 && /API_KEY/i.test(roh))) throw fehler('zugang', 'Der Gemini-Schlüssel wird nicht angenommen, oder das Video ist nicht öffentlich.');
     if (!a.ok) throw fehler('gemini', 'Gemini antwortet mit Fehler ' + a.status + '.');
-    var k = a.json && a.json.candidates && a.json.candidates[0], seite = link && a.ok ? geleseneSeite(k) : null;
+    var k = a.json && a.json.candidates && a.json.candidates[0], seite = link && a.ok ? geleseneSeite(k, link) : null;
     var s = ((k && k.content && k.content.parts) || []).filter(function (p) { return !p.thought; }).map(function (p) { return p.text || ''; }).join('');
     var j = alsJson(link ? s.slice(s.indexOf('{'), s.lastIndexOf('}') + 1) : s);
     if (!j || typeof j !== 'object') throw fehler('kaputt', 'Die Antwort von Gemini war unvollständig. Bitte noch einmal.');
